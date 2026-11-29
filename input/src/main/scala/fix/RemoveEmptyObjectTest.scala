@@ -14,3 +14,5 @@ object RemoveEmptyObjectTest4 {}
 object RemoveEmptyObjectTest5 {
   def foo = "a"
 }
+
+package object RemoveEmptyObjectTest6
