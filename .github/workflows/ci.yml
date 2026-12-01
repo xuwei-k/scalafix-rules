@@ -22,13 +22,17 @@ jobs:
         - java: 25
           os: ubuntu-latest
     steps:
-    - uses: actions/checkout@v7
-    - uses: actions/setup-java@v6
+    - uses: actions/checkout@v7.0.1
+    - run: gh extension install github/gh-actions-lock
+    - run: gh actions-lock --verify
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - uses: actions/setup-java@v6.3.0
       with:
         java-version: ${{ matrix.java }}
         distribution: zulu
-    - uses: coursier/cache-action@v9
-    - uses: sbt/setup-sbt@v1
+    - uses: coursier/cache-action@v9.0.1
+    - uses: sbt/setup-sbt@v1.5.16
     - run: sbt
            -v
            --server
@@ -43,12 +47,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-    - uses: actions/checkout@v7
-    - uses: actions/setup-java@v6
+    - uses: actions/checkout@v7.0.1
+    - uses: actions/setup-java@v6.3.0
       with:
         java-version: 25
         distribution: zulu
-    - uses: sbt/setup-sbt@v1
+    - uses: sbt/setup-sbt@v1.5.16
     - run: sbt
            -v
            --server
