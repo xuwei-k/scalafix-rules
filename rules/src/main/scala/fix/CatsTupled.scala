@@ -1,0 +1,50 @@
+package fix
+
+import scala.meta._
+import scalafix.v1._
+
+class CatsTupled extends SyntacticRule("CatsTupled") {
+  override def fix(implicit doc: SyntacticDocument): Patch = {
+    doc.tree.collect {
+      case t @ Term.ForYield.After_4_9_9(
+            _,
+            CatsTupled.SingleBlockOr(body: Term.Tuple)
+          ) =>
+        val enums = t.enumsBlock.stats.collect {
+          case Enumerator.Generator(
+                Pat.Var(x: Term.Name),
+                y
+              ) =>
+            (x, y)
+        }
+        val bodyValues = body.args.collect { case x: Term.Name =>
+          x
+        }
+        if (
+          (enums.lengthCompare(bodyValues.size) == 0) &&
+          (enums.lengthCompare(t.enumsBlock.stats.size) == 0) &&
+          (bodyValues.lengthCompare(body.args.size) == 0) &&
+          enums.map(_._1).zip(bodyValues).forall { case (x1, x2) => x1.value == x2.value }
+        ) {
+          Seq(
+            Patch.replaceTree(
+              t,
+              enums.map(_._2).mkString("(", ", ", ").tupled")
+            ),
+            Patch.addGlobalImport(importer"cats.syntax.apply._")
+          ).asPatch
+        } else {
+          Patch.empty
+        }
+    }.asPatch
+  }
+}
+
+object CatsTupled {
+  private object SingleBlockOr {
+    def unapply(value: Term): Option[Stat] = PartialFunction.condOpt(value) {
+      case Term.Block(x :: Nil) => x
+      case x => x
+    }
+  }
+}
