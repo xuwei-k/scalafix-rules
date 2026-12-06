@@ -44,7 +44,29 @@ class CatsTupled extends SyntacticRule("CatsTupled") {
               t,
               enums.map(_._2).mkString("(", ", ", ").tupled")
             ),
-            Patch.addGlobalImport(importer"cats.syntax.apply._")
+            if (
+              doc.tree.collect { case p: Pkg.Body =>
+                p.stats.collect {
+                  case Import(
+                        Importer(
+                          Term.Select(
+                            Term.Select(
+                              Term.Name("cats"),
+                              Term.Name("syntax")
+                            ),
+                            Term.Name("all")
+                          ),
+                          Importee.Wildcard() :: Nil
+                        ) :: Nil
+                      ) =>
+                    ()
+                }
+              }.flatten.isEmpty
+            ) {
+              Patch.addGlobalImport(importer"cats.syntax.apply._")
+            } else {
+              Patch.empty
+            }
           ).asPatch
         } else {
           Patch.empty
