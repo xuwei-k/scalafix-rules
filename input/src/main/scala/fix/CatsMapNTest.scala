@@ -46,4 +46,11 @@ trait CatsMapNTest[A] {
       g(a1, a2)
     }
   }
+
+  def f6(x1: List[Int], x2: List[Int]): List[A] = {
+    for {
+      a1 <- x1
+      a2 <- x2.map(_ + a1)
+    } yield g(a1, a2)
+  }
 }

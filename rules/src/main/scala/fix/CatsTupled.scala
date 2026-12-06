@@ -1,6 +1,7 @@
 package fix
 
 import scala.meta._
+import scala.meta.contrib._
 import scalafix.v1._
 
 class CatsTupled extends SyntacticRule("CatsTupled") {
@@ -21,6 +22,18 @@ class CatsTupled extends SyntacticRule("CatsTupled") {
           x
         }
         if (
+          enums.tails.forall {
+            case x :: xs =>
+              xs.map(_._2)
+                .forall(_.forall {
+                  case Term.Name(n) =>
+                    n != x._1.value
+                  case _ =>
+                    true
+                })
+            case _ =>
+              true
+          } &&
           (enums.lengthCompare(bodyValues.size) == 0) &&
           (enums.lengthCompare(t.enumsBlock.stats.size) == 0) &&
           (bodyValues.lengthCompare(body.args.size) == 0) &&
