@@ -44,4 +44,11 @@ object CatsTupledTest {
       (a1, a2)
     }
   }
+
+  def f6(x1: List[Int], x2: List[Int]): List[(Int, Int)] = {
+    for {
+      a1 <- x1
+      a2 <- x2.map(_ + a1)
+    } yield (a1, a2)
+  }
 }
