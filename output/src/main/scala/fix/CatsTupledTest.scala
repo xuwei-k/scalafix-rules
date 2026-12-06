@@ -41,4 +41,9 @@ object CatsTupledTest {
       a2 <- x2.map(_ + a1)
     } yield (a1, a2)
   }
+
+  def f7(x1: List[Int]): List[Int] =
+    for {
+      a1 <- x1
+    } yield a1
 }

@@ -18,7 +18,7 @@ class CatsMapN extends SyntacticRule("CatsMapN") {
                 )
               )
             )
-          ) =>
+          ) if t.enumsBlock.stats.size >= 2 =>
         val enums = t.enumsBlock.stats.collect {
           case Enumerator.Generator(
                 Pat.Var(x: Term.Name),
