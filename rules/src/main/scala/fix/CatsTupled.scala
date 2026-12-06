@@ -10,7 +10,7 @@ class CatsTupled extends SyntacticRule("CatsTupled") {
       case t @ Term.ForYield.After_4_9_9(
             _,
             CatsTupled.SingleBlockOr(body: Term.Tuple)
-          ) =>
+          ) if t.enumsBlock.stats.size >= 2 =>
         val enums = t.enumsBlock.stats.collect {
           case Enumerator.Generator(
                 Pat.Var(x: Term.Name),

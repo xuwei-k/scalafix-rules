@@ -53,4 +53,9 @@ trait CatsMapNTest[A] {
       a2 <- x2.map(_ + a1)
     } yield g(a1, a2)
   }
+
+  def f7(x1: List[Int], n: Int => Int): List[Int] =
+    for {
+      a1 <- x1
+    } yield n(a1)
 }
