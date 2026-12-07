@@ -221,7 +221,7 @@ lazy val rules212 = rules
   .settings(
     semanticdbEnabled := false,
     Test / testFull := Def.uncached((Test / testFull).dependsOn(scripted.toTask("")).value),
-    scriptedSbt := "1.13.1",
+    scriptedSbt := "1.13.2",
     dogfooding := Def.taskDyn {
       val rules: Seq[String] = Seq(
         "CaseClassExplicitCopy",
