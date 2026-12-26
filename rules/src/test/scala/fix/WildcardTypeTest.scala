@@ -28,43 +28,43 @@ class WildcardTypeTest extends AnyFunSuite {
   )
 
   check("List[? <: List[_]]")(
-    scala2 = "List[? <: List[??]]",
+    scala2 = "List[? <: List[?]]",
     scala3 = "List[? <: List[?]]",
   )
 
   check("List[_ <: List[_]]")(
     scala2 = "List[? <: List[?]]",
-    scala3 = "List[? <: List[_]]",
+    scala3 = "List[? <: List[?]]",
   )
 
   check("List[? >: List[_] <: Seq[_]]")(
-    scala2 = "List[? >: List[??] <: Seq[?]]",
-    scala3 = "List[? >: List[?] <: Seq[_]]",
+    scala2 = "List[? >: List[?] <: Seq[?]]",
+    scala3 = "List[? >: List[?] <: Seq[?]]",
   )
 
   check("List[? <: Map[_, _]]")(
-    scala2 = "List[? <: Map[??, ?]]",
-    scala3 = "List[? <: Map[?, _]]",
+    scala2 = "List[? <: Map[?, ?]]",
+    scala3 = "List[? <: Map[?, ?]]",
   )
 
   check("Map[_ <: List[_], ? <: Set[_]]")(
-    scala2 = "Map[? <: List[?], ? <: Set[??]]",
-    scala3 = "Map[? <: List[_], ? <: Set[?]]",
+    scala2 = "Map[? <: List[?], ? <: Set[?]]",
+    scala3 = "Map[? <: List[?], ? <: Set[?]]",
   )
 
   check("List[? <: List[? <: List[_]]]")(
-    scala2 = "List[? <: List[? <: List[???]]]",
-    scala3 = "List[? <: List[? <: List[??]]]",
+    scala2 = "List[? <: List[? <: List[?]]]",
+    scala3 = "List[? <: List[? <: List[?]]]",
   )
 
   check("List[? <: (List[_] => Set[_])]")(
-    scala2 = "List[? <: (List[??] => Set[?])]",
-    scala3 = "List[? <: (List[?] => Set[_])]",
+    scala2 = "List[? <: (List[?] => Set[?])]",
+    scala3 = "List[? <: (List[?] => Set[?])]",
   )
 
   check("List[? <: { type A[_]; def x: List[_] }]")(
-    scala2 = "List[? <: { type A[?]; def x: List[?] }]",
-    scala3 = "List[? <: { type A[?]; def x: List[_] }]",
+    scala2 = "List[? <: { type A[_]; def x: List[?] }]",
+    scala3 = "List[? <: { type A[_]; def x: List[?] }]",
   )
 
   checkScala3("type T[F[_[_]]] = List[? <: F[Either[Int, *]]]")(
@@ -72,10 +72,10 @@ class WildcardTypeTest extends AnyFunSuite {
   )
 
   checkScala3("type T[A] = A match { case List[? <: Map[_, _]] => Int }")(
-    "type T[A] = A match { case List[? <: Map[?, _]] => Int }"
+    "type T[A] = A match { case List[? <: Map[?, ?]] => Int }"
   )
 
   checkScala3("def f(x: Any) = x match { case _: List[? <: List[_]] => 1 }")(
-    "def f(x: Any) = x match { case _: List[? <: List[??]] => 1 }"
+    "def f(x: Any) = x match { case _: List[? <: List[?]] => 1 }"
   )
 }

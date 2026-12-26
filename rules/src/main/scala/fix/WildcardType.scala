@@ -1,19 +1,32 @@
 package fix
 
+import scala.meta.Tree
 import scala.meta.Type
-import scala.meta.XtensionClassifiable
-import scala.meta.XtensionCollectionLikeUI
+import scala.meta.XtensionTreeTraversalOps
 import scala.meta.tokens.Token
 import scalafix.Patch
-import scalafix.XtensionOptionPatch
-import scalafix.XtensionSeqPatch
 import scalafix.v1.SyntacticDocument
 import scalafix.v1.SyntacticRule
 
 class WildcardType extends SyntacticRule("WildcardType") {
   override def fix(implicit doc: SyntacticDocument): Patch = {
-    doc.tree.collect { case t: Type.Wildcard =>
-      t.tokens.find(_.is[Token.Underscore]).map(x => Patch.replaceToken(x, "?")).asPatch
-    }.asPatch
+    var patch = Patch.empty
+    val replace: Tree => Unit = {
+      // in Scala 3, `_` in the bounds of a wildcard can be a `Type.AnonymousParam`
+      case t @ (_: Type.Wildcard | _: Type.AnonymousParam) =>
+        t.tokens.headOrNull match {
+          case x: Token.Underscore => patch += Patch.replaceToken(x, "?")
+          case _ =>
+        }
+      case _ =>
+    }
+    val visit: Tree => Boolean = {
+      case t: Type.Wildcard =>
+        t.bfs(replace)
+        false
+      case _ => true
+    }
+    doc.tree.bfsIf(visit)
+    patch
   }
 }
